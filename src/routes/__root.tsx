@@ -72,14 +72,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Next load" },
+      { name: "description", content: "Happy Home Helper is a Progressive Web App that simplifies household management tasks." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Next load" },
+      { property: "og:description", content: "Happy Home Helper is a Progressive Web App that simplifies household management tasks." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Next load" },
+      { name: "twitter:description", content: "Happy Home Helper is a Progressive Web App that simplifies household management tasks." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c1c9ebe5-d028-4d5f-aaec-fdacc25b73f4/id-preview-d49dfb13--3f141dc4-555c-4a96-b076-14dd5e2ab21c.lovable.app-1779643121427.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c1c9ebe5-d028-4d5f-aaec-fdacc25b73f4/id-preview-d49dfb13--3f141dc4-555c-4a96-b076-14dd5e2ab21c.lovable.app-1779643121427.png" },
     ],
     links: [
       {
