@@ -1,0 +1,26 @@
+{
+  "name": "NEXLOAD — Download Tudo",
+  "short_name": "NEXLOAD",
+  "description": "Baixe qualquer mídia de qualquer rede social sem marca d'água",
+  "start_url": "/nexload.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020408",
+  "theme_color": "#00f5ff",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
