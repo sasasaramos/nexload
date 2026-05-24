@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#00f5ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEXLOAD">
+<meta name="description" content="Baixe qualquer mídia de qualquer rede social sem marca d'água">
+<link rel="manifest" href="manifest.json">
+<title>NEXLOAD — Download Tudo</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan:#00f5ff; --pink:#ff006e; --yellow:#ffe600; --green:#00ff88;
+    --dark:#020408; --dark3:#0a1a2a;
+    --glass:rgba(0,245,255,.04); --border:rgba(0,245,255,.2);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--dark);color:#c8e8f0;font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;cursor:crosshair}
+  body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,245,255,.015) 2px,rgba(0,245,255,.015) 4px);pointer-events:none;z-index:1000}
+  body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,245,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+  .blob{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+  .blob-1{width:600px;height:600px;background:var(--cyan);top:-200px;left:-200px;opacity:.25;animation:drift 12s ease-in-out infinite}
+  .blob-2{width:500px;height:500px;background:var(--pink);bottom:-200px;right:-200px;opacity:.22;animation:drift 15s ease-in-out infinite reverse}
+  @keyframes drift{0%,100%{transform:translate(0,0)}33%{transform:translate(30px,-40px)}66%{transform:translate(-20px,30px)}}
+  .wrap{position:relative;z-index:10;max-width:900px;margin:0 auto;padding:0 20px 40px}
+
+  /* INSTALL BANNER */
+  .install-bar{display:none;align-items:center;gap:14px;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.3);border-radius:4px;padding:14px 18px;margin-bottom:18px;position:relative;overflow:hidden}
+  .install-bar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--cyan))}
+  .install-bar.visible{display:flex}
+  .install-icon{font-size:1.6rem;flex-shrink:0}
+  .install-text{flex:1}
+  .install-text strong{font-family:'Orbitron',monospace;font-size:.65rem;color:var(--green);letter-spacing:2px;display:block;margin-bottom:3px}
+  .install-text span{font-size:.75rem;color:rgba(200,232,240,.6)}
+  .btn-install{background:rgba(0,255,136,.15);border:1px solid var(--green);border-radius:2px;color:var(--green);padding:9px 20px;font-family:'Orbitron',monospace;font-size:.65rem;font-weight:700;letter-spacing:3px;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0}
+  .btn-install:hover{background:rgba(0,255,136,.28);box-shadow:0 0 16px rgba(0,255,136,.2)}
+  .btn-install-close{background:none;border:none;color:rgba(200,232,240,.4);cursor:pointer;font-size:1rem;padding:4px;flex-shrink:0}
+  .btn-install-close:hover{color:var(--pink)}
+
+  /* iOS INSTALL HINT */
+  .ios-hint{display:none;align-items:flex-start;gap:12px;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.2);border-radius:4px;padding:14px 18px;margin-bottom:18px}
+  .ios-hint.visible{display:flex}
+  .ios-hint-text{flex:1;font-family:'Share Tech Mono',monospace;font-size:.68rem;color:rgba(200,232,240,.7);line-height:1.6}
+  .ios-hint-text strong{color:var(--cyan);display:block;margin-bottom:4px;font-size:.7rem;letter-spacing:2px}
+
+  /* HEADER */
+  header{padding:28px 0 12px;text-align:center}
+  .logo-row{display:inline-flex;align-items:center;gap:13px;margin-bottom:6px}
+  .logo-svg{width:44px;height:44px}
+  .logo-txt{font-family:'Orbitron',monospace;font-size:2.6rem;font-weight:900;letter-spacing:6px;background:linear-gradient(135deg,var(--cyan),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:glitch 8s ease infinite}
+  @keyframes glitch{0%,93%,100%{text-shadow:none;transform:none}94%{text-shadow:3px 0 var(--pink),-3px 0 var(--cyan);transform:translateX(2px)}96%{text-shadow:-2px 0 var(--yellow);transform:none}}
+  .tagline{font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--cyan);letter-spacing:4px;opacity:.6;text-transform:uppercase}
+  .api-ok{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--green);letter-spacing:2px;opacity:.8}
+  .api-ok .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse .9s ease infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent);margin:16px 0}
+
+  /* PLATFORMS */
+  .platforms{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-bottom:22px}
+  .badge{font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:2px;padding:4px 11px;border:1px solid var(--border);border-radius:2px;background:var(--glass);color:var(--cyan);text-transform:uppercase}
+
+  /* STATS */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  .stat-card{background:var(--glass);border:1px solid var(--border);border-radius:3px;padding:13px;text-align:center;position:relative;overflow:hidden}
+  .stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+  .stat-card:nth-child(1)::after{background:var(--cyan)}
+  .stat-card:nth-child(2)::after{background:var(--pink)}
+  .stat-card:nth-child(3)::after{background:var(--green)}
+  .stat-card:nth-child(4)::after{background:var(--yellow)}
+  .stat-num{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;line-height:1;margin-bottom:2px}
+  .stat-card:nth-child(1) .stat-num{color:var(--cyan)}
+  .stat-card:nth-child(2) .stat-num{color:var(--pink)}
+  .stat-card:nth-child(3) .stat-num{color:var(--green)}
+  .stat-card:nth-child(4) .stat-num{color:var(--yellow)}
+  .stat-label{font-family:'Share Tech Mono',monospace;font-size:.54rem;letter-spacing:2px;color:rgba(200,232,240,.45);text-transform:uppercase}
+
+  /* CARD */
+  .card{background:var(--glass);border:1px solid var(--border);border-radius:4px;padding:24px;backdrop-filter:blur(20px);position:relative;margin-bottom:16px}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--pink))}
+  .cc{position:absolute;width:13px;height:13px;border-color:var(--cyan);border-style:solid}
+  .cc.tl{top:7px;left:7px;border-width:2px 0 0 2px}
+  .cc.tr{top:7px;right:7px;border-width:2px 2px 0 0}
+  .cc.bl{bottom:7px;left:7px;border-width:0 0 2px 2px}
+  .cc.br{bottom:7px;right:7px;border-width:0 2px 2px 0}
+  .sec-label{font-family:'Share Tech Mono',monospace;font-size:.58rem;letter-spacing:4px;color:var(--cyan);opacity:.6;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+
+  /* URL ROWS */
+  .url-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .url-row{display:flex;gap:8px;align-items:center;animation:si .22s ease}
+  @keyframes si{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+  .url-idx{font-family:'Share Tech Mono',monospace;font-size:.58rem;color:var(--pink);width:20px;flex-shrink:0;text-align:right;opacity:.55}
+  .pdot{width:7px;height:7px;border-radius:50%;background:var(--border);flex-shrink:0;transition:all .3s}
+  .pdot.instagram{background:#e1306c;box-shadow:0 0 6px #e1306c}
+  .pdot.tiktok{background:#69c9d0;box-shadow:0 0 6px #69c9d0}
+  .pdot.pinterest{background:#e60023;box-shadow:0 0 6px #e60023}
+  .pdot.youtube{background:#ff0000;box-shadow:0 0 6px #ff0000}
+  .pdot.twitter{background:#1da1f2;box-shadow:0 0 6px #1da1f2}
+  .pdot.facebook{background:#4267b2;box-shadow:0 0 6px #4267b2}
+  .pdot.soundcloud{background:#ff5500;box-shadow:0 0 6px #ff5500}
+  .pdot.reddit{background:#ff4500;box-shadow:0 0 6px #ff4500}
+  .url-input{flex:1;background:rgba(0,0,0,.55);border:1px solid var(--border);border-radius:2px;padding:9px 13px;color:#c8e8f0;font-family:'Share Tech Mono',monospace;font-size:.75rem;outline:none;transition:border-color .2s,box-shadow .2s;caret-color:var(--cyan)}
+  .url-input::placeholder{color:rgba(0,245,255,.2)}
+  .url-input:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,245,255,.1)}
+  .url-input.has-val{border-color:rgba(0,245,255,.38)}
+  .btn-rm{background:none;border:1px solid rgba(255,0,110,.28);border-radius:2px;color:var(--pink);width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.85rem;transition:all .2s;flex-shrink:0;opacity:.4}
+  .btn-rm:hover{opacity:1;background:rgba(255,0,110,.1);border-color:var(--pink)}
+  .btn-add{background:none;border:1px dashed rgba(0,245,255,.22);border-radius:2px;color:var(--cyan);padding:8px;font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:2px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;width:100%;justify-content:center;opacity:.5}
+  .btn-add:hover{opacity:1;border-color:var(--cyan);background:rgba(0,245,255,.04)}
+
+  /* FORMAT */
+  .opts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}
+  .opt{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:3px;padding:12px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px}
+  .opt-icon{font-size:1.2rem;flex-shrink:0;width:26px;text-align:center;transition:filter .2s;filter:grayscale(.5)}
+  .opt.active .opt-icon{filter:none}
+  .opt-name{font-family:'Orbitron',monospace;font-size:.58rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#c8e8f0}
+  .opt-desc{font-size:.6rem;color:rgba(200,232,240,.38);margin-top:1px}
+  .opt-chk{width:14px;height:14px;border:1px solid var(--border);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.55rem;flex-shrink:0;transition:all .2s;margin-left:auto}
+  .opt.video.active{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,245,255,.1)}
+  .opt.video.active .opt-chk{background:var(--cyan);border-color:var(--cyan);color:var(--dark)}
+  .opt.video.active .opt-name{color:var(--cyan)}
+  .opt.audio.active{border-color:var(--yellow);box-shadow:0 0 12px rgba(255,230,0,.1)}
+  .opt.audio.active .opt-chk{background:var(--yellow);border-color:var(--yellow);color:var(--dark)}
+  .opt.audio.active .opt-name{color:var(--yellow)}
+  .opt.photo.active{border-color:var(--green);box-shadow:0 0 12px rgba(0,255,136,.1)}
+  .opt.photo.active .opt-chk{background:var(--green);border-color:var(--green);color:var(--dark)}
+  .opt.photo.active .opt-name{color:var(--green)}
+
+  /* QUALITY */
+  .quality-row{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .quality-label{font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:2px;color:rgba(200,232,240,.5);text-transform:uppercase;white-space:nowrap}
+  .quality-select{background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:2px;padding:7px 12px;color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:.7rem;outline:none;cursor:pointer;flex:1}
+  .quality-select option{background:#0a1a2a}
+
+  /* DOWNLOAD BUTTON */
+  .btn-dl{width:100%;background:transparent;border:2px solid var(--cyan);border-radius:3px;padding:16px;font-family:'Orbitron',monospace;font-size:.8rem;font-weight:900;letter-spacing:4px;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--dark)}
+  .btn-dl::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cyan),#00b8c4);transform:scaleX(1);transform-origin:left}
+  .btn-dl span{position:relative;z-index:1}
+  .btn-dl:disabled{opacity:.5;cursor:not-allowed}
+  .btn-dl.loading::before{animation:lb 1.4s ease infinite}
+  @keyframes lb{0%{transform:scaleX(0);transform-origin:left}50%{transform:scaleX(1);transform-origin:left}51%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+  .arr{animation:ba 1.5s ease infinite}
+  @keyframes ba{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+  /* QUEUE */
+  .q-section{display:none}
+  .q-section.visible{display:block}
+  .prog-wrap{background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:2px;height:4px;overflow:hidden;margin-bottom:12px}
+  .prog-bar{height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:2px;transition:width .4s ease;width:0}
+  .qi{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:3px;padding:12px 14px;margin-bottom:8px;animation:si .3s ease}
+  .qi-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .qplat{font-family:'Share Tech Mono',monospace;font-size:.56rem;letter-spacing:1px;padding:2px 7px;border-radius:2px;flex-shrink:0;text-transform:uppercase}
+  .qplat.instagram{background:rgba(225,48,108,.2);color:#e1306c;border:1px solid #e1306c}
+  .qplat.tiktok{background:rgba(105,201,208,.2);color:#69c9d0;border:1px solid #69c9d0}
+  .qplat.pinterest{background:rgba(230,0,35,.2);color:#e60023;border:1px solid #e60023}
+  .qplat.youtube{background:rgba(255,0,0,.2);color:#ff0000;border:1px solid #ff0000}
+  .qplat.twitter{background:rgba(29,161,242,.2);color:#1da1f2;border:1px solid #1da1f2}
+  .qplat.facebook{background:rgba(66,103,178,.2);color:#4267b2;border:1px solid #4267b2}
+  .qplat.soundcloud{background:rgba(255,85,0,.2);color:#ff5500;border:1px solid #ff5500}
+  .qplat.reddit{background:rgba(255,69,0,.2);color:#ff4500;border:1px solid #ff4500}
+  .qplat.unknown{background:rgba(0,245,255,.08);color:var(--cyan);border:1px solid var(--border)}
+  .q-url{flex:1;font-family:'Share Tech Mono',monospace;font-size:.64rem;color:rgba(200,232,240,.5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .q-status{font-family:'Share Tech Mono',monospace;font-size:.6rem;flex-shrink:0;display:flex;align-items:center;gap:5px}
+  .sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  .sdot.pending{background:var(--border)}
+  .sdot.loading{background:var(--yellow);box-shadow:0 0 5px var(--yellow);animation:pulse .8s ease infinite}
+  .sdot.done{background:var(--green);box-shadow:0 0 5px var(--green)}
+  .sdot.error{background:var(--pink);box-shadow:0 0 5px var(--pink)}
+  .dl-links{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+  .dl-a{display:inline-flex;align-items:center;gap:5px;border-radius:2px;padding:5px 12px;font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:1px;text-decoration:none;transition:all .2s;cursor:pointer}
+  .dl-a.v{background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.4);color:var(--cyan)}
+  .dl-a.v:hover{background:rgba(0,245,255,.2);border-color:var(--cyan);box-shadow:0 0 10px rgba(0,245,255,.15)}
+  .dl-a.a{background:rgba(255,230,0,.1);border:1px solid rgba(255,230,0,.4);color:var(--yellow)}
+  .dl-a.a:hover{background:rgba(255,230,0,.2);border-color:var(--yellow)}
+  .dl-a.p{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.4);color:var(--green)}
+  .dl-a.p:hover{background:rgba(0,255,136,.2);border-color:var(--green)}
+  .err-msg{font-family:'Share Tech Mono',monospace;font-size:.63rem;color:var(--pink);margin-top:5px}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--dark3);border:1px solid var(--cyan);border-radius:3px;padding:10px 18px;font-family:'Share Tech Mono',monospace;font-size:.67rem;color:var(--cyan);letter-spacing:1px;z-index:9999;transform:translateX(130%);transition:transform .3s;max-width:280px;box-shadow:0 0 22px rgba(0,245,255,.12)}
+  .toast.show{transform:translateX(0)}
+  .toast.err{border-color:var(--pink);color:var(--pink)}
+  .toast.ok{border-color:var(--green);color:var(--green)}
+
+  footer{text-align:center;padding:18px 0 10px;font-family:'Share Tech Mono',monospace;font-size:.55rem;letter-spacing:3px;color:rgba(0,245,255,.2);text-transform:uppercase}
+  @media(max-width:600px){.opts-grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.logo-txt{font-size:2rem}.install-bar{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="wrap">
+
+  <!-- INSTALL BANNER (Android/Desktop) -->
+  <div class="install-bar" id="installBar">
+    <div class="install-icon">📲</div>
+    <div class="install-text">
+      <strong>INSTALAR NEXLOAD</strong>
+      <span>Adicione na tela inicial e use como app — sem abrir o navegador</span>
+    </div>
+    <button class="btn-install" id="btnInstall" onclick="installApp()">⬇ INSTALAR</button>
+    <button class="btn-install-close" onclick="closeInstallBar()">✕</button>
+  </div>
+
+  <!-- iOS HINT (iPhone/iPad) -->
+  <div class="ios-hint" id="iosHint">
+    <div style="font-size:1.4rem;flex-shrink:0">📱</div>
+    <div class="ios-hint-text">
+      <strong>INSTALAR NO IPHONE / IPAD</strong>
+      Toque em <strong style="color:var(--cyan)">Compartilhar</strong> (ícone de seta) → <strong style="color:var(--cyan)">"Adicionar à Tela de Início"</strong> → <strong style="color:var(--cyan)">Adicionar</strong>
+      <br><br>O NEXLOAD vai aparecer como app na sua tela inicial ✓
+    </div>
+    <button class="btn-install-close" onclick="document.getElementById('iosHint').style.display='none'">✕</button>
+  </div>
+
+  <header>
+    <div class="logo-row">
+      <svg class="logo-svg" viewBox="0 0 44 44" fill="none">
+        <polygon points="22,2 42,12 42,32 22,42 2,32 2,12" stroke="url(#g1)" stroke-width="1.5" fill="none"/>
+        <path d="M22 13L22 33M14 18L22 33L30 18" stroke="url(#g1)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="22" cy="13" r="2.2" fill="#00f5ff"/>
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="44" y2="44"><stop offset="0%" stop-color="#00f5ff"/><stop offset="100%" stop-color="#ff006e"/></linearGradient></defs>
+      </svg>
+      <div class="logo-txt">NEXLOAD</div>
+    </div>
+    <div class="tagline">// baixe qualquer mídia · sem marca d'água · em lote //</div>
+    <div class="api-ok"><div class="dot"></div> API ONLINE · SEM KEY · PRONTO PRA USAR</div>
+  </header>
+
+  <div class="divider"></div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num" id="sTot">0</div><div class="stat-label">Downloads</div></div>
+    <div class="stat-card"><div class="stat-num" id="sQueue">0</div><div class="stat-label">Na fila</div></div>
+    <div class="stat-card"><div class="stat-num">20+</div><div class="stat-label">Plataformas</div></div>
+    <div class="stat-card"><div class="stat-num">∞</div><div class="stat-label">Grátis</div></div>
+  </div>
+
+  <div class="platforms">
+    <div class="badge">Instagram</div><div class="badge">TikTok</div><div class="badge">Pinterest</div>
+    <div class="badge">YouTube</div><div class="badge">Twitter/X</div><div class="badge">Facebook</div>
+    <div class="badge">Reddit</div><div class="badge">SoundCloud</div><div class="badge">Twitch</div>
+    <div class="badge">Bluesky</div><div class="badge">Snapchat</div><div class="badge">Vimeo</div>
+  </div>
+
+  <!-- URLs -->
+  <div class="card">
+    <div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div>
+    <div class="sec-label">01 // Cole seus links</div>
+    <div class="url-list" id="urlList"></div>
+    <button class="btn-add" onclick="addUrl()" id="addBtn">+ &nbsp;&nbsp; ADICIONAR MAIS UM LINK</button>
+  </div>
+
+  <!-- Formato -->
+  <div class="card">
+    <div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div>
+    <div class="sec-label">02 // Formato</div>
+    <div class="opts-grid">
+      <div class="opt video active" onclick="toggleOpt(this)">
+        <div class="opt-icon">🎬</div>
+        <div><div class="opt-name">Vídeo</div><div class="opt-desc">MP4 · sem marca</div></div>
+        <div class="opt-chk">✓</div>
+      </div>
+      <div class="opt audio" onclick="toggleOpt(this)">
+        <div class="opt-icon">🎵</div>
+        <div><div class="opt-name">Áudio</div><div class="opt-desc">MP3</div></div>
+        <div class="opt-chk"></div>
+      </div>
+      <div class="opt photo" onclick="toggleOpt(this)">
+        <div class="opt-icon">🖼️</div>
+        <div><div class="opt-name">Foto</div><div class="opt-desc">Imagens</div></div>
+        <div class="opt-chk"></div>
+      </div>
+    </div>
+    <div class="quality-row">
+      <div class="quality-label">Qualidade:</div>
+      <select class="quality-select" id="qualitySelect">
+        <option value="max">Máxima (4K/1080p)</option>
+        <option value="1080">1080p</option>
+        <option value="720">720p</option>
+        <option value="480">480p</option>
+        <option value="360">360p</option>
+      </select>
+    </div>
+    <button class="btn-dl" id="dlBtn" onclick="startDownload()">
+      <span>⬇</span><span id="btnTxt">BAIXAR TUDO AGORA</span><span class="arr" id="btnArr">↓</span>
+    </button>
+  </div>
+
+  <!-- Fila -->
+  <div class="card q-section" id="qSection">
+    <div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div>
+    <div class="sec-label">03 // Fila de download</div>
+    <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+    <div id="qList"></div>
+  </div>
+
+  <div class="divider"></div>
+  <footer>NEXLOAD v4.0 · PWA · Cobalt API v11 · 20+ Plataformas · 2026</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── PWA Install ──────────────────────────────────────────────
+let deferredPrompt = null;
+
+// Register service worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// Catch install prompt (Android/Desktop Chrome)
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show banner only if not already installed
+  if (!window.matchMedia('(display-mode: standalone)').matches) {
+    document.getElementById('installBar').classList.add('visible');
+  }
+});
+
+// Detect iOS
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+if (isIOS && !isStandalone) {
+  document.getElementById('iosHint').classList.add('visible');
+}
+
+// Already installed — hide banners
+if (isStandalone) {
+  document.getElementById('installBar').style.display = 'none';
+  document.getElementById('iosHint').style.display = 'none';
+}
+
+async function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    toast('✓ NEXLOAD instalado!', false, true);
+    document.getElementById('installBar').classList.remove('visible');
+  }
+  deferredPrompt = null;
+}
+
+function closeInstallBar() {
+  document.getElementById('installBar').classList.remove('visible');
+  localStorage.setItem('nxl_install_dismissed', '1');
+}
+
+// Don't show again if dismissed
+if (localStorage.getItem('nxl_install_dismissed')) {
+  document.getElementById('installBar').style.display = 'none';
+}
+
+// ── App state ────────────────────────────────────────────────
+const API = 'https://api.cobalt.liubquanti.click';
+let urlCount = 0;
+let totalDl = parseInt(localStorage.getItem('nxl_tot') || '0');
+document.getElementById('sTot').textContent = totalDl;
+
+// ── Platform detect ──────────────────────────────────────────
+function platform(url) {
+  const u = (url||'').toLowerCase();
+  if (u.includes('instagram.com')||u.includes('instagr.am')) return 'instagram';
+  if (u.includes('tiktok.com')||u.includes('vm.tiktok')||u.includes('vt.tiktok')) return 'tiktok';
+  if (u.includes('pinterest.com')||u.includes('pin.it')) return 'pinterest';
+  if (u.includes('youtube.com')||u.includes('youtu.be')) return 'youtube';
+  if (u.includes('twitter.com')||u.includes('x.com')) return 'twitter';
+  if (u.includes('facebook.com')||u.includes('fb.watch')) return 'facebook';
+  if (u.includes('soundcloud.com')) return 'soundcloud';
+  if (u.includes('reddit.com')||u.includes('redd.it')) return 'reddit';
+  if (u.includes('twitch.tv')) return 'twitch';
+  if (u.includes('bsky.app')) return 'bluesky';
+  if (u.includes('vimeo.com')) return 'vimeo';
+  return 'unknown';
+}
+function platLabel(p){return{instagram:'INSTAGRAM',tiktok:'TIKTOK',pinterest:'PINTEREST',youtube:'YOUTUBE',twitter:'TWITTER/X',facebook:'FACEBOOK',soundcloud:'SOUNDCLOUD',reddit:'REDDIT',twitch:'TWITCH',bluesky:'BLUESKY',vimeo:'VIMEO',unknown:'LINK'}[p]||'LINK'}
+
+// ── URL rows ─────────────────────────────────────────────────
+function addUrl(val=''){
+  urlCount++;
+  const list=document.getElementById('urlList');
+  const row=document.createElement('div');
+  row.className='url-row'; row.dataset.id=urlCount;
+  row.innerHTML=`
+    <div class="url-idx">${String(urlCount).padStart(2,'0')}</div>
+    <div class="pdot" id="pd-${urlCount}"></div>
+    <input class="url-input" type="url" id="ui-${urlCount}"
+      placeholder="instagram, tiktok, youtube, pinterest, twitter..."
+      oninput="onInput(${urlCount},this)" value="${val}"/>
+    <button class="btn-rm" onclick="rmUrl(${urlCount},this)">✕</button>
+  `;
+  list.appendChild(row);
+  updateQ();
+  setTimeout(()=>{
+    const inp=document.getElementById(`ui-${urlCount}`);
+    if(inp){inp.focus();if(val)onInput(urlCount,inp);}
+  },50);
+  if(urlCount>=20)document.getElementById('addBtn').style.display='none';
+}
+function onInput(id,el){
+  const v=el.value.trim();
+  const d=document.getElementById(`pd-${id}`);
+  d.className='pdot';
+  if(v){el.classList.add('has-val');const p=platform(v);if(p)d.classList.add(p);}
+  else el.classList.remove('has-val');
+  updateQ();
+}
+function rmUrl(id,btn){
+  const r=btn.closest('.url-row');
+  r.style.cssText='opacity:0;transform:translateX(10px);transition:all .2s';
+  setTimeout(()=>{r.remove();document.getElementById('addBtn').style.display='';updateQ();},200);
+}
+function updateQ(){
+  const n=[...document.querySelectorAll('.url-input')].filter(i=>i.value.trim()).length;
+  document.getElementById('sQueue').textContent=n;
+}
+function toggleOpt(el){
+  el.classList.toggle('active');
+  el.querySelector('.opt-chk').textContent=el.classList.contains('active')?'✓':'';
+}
+
+// ── Cobalt API ───────────────────────────────────────────────
+async function cobaltFetch(url, audioOnly){
+  const quality=document.getElementById('qualitySelect').value;
+  const body={
+    url,
+    videoQuality: quality==='max'?'9999':quality,
+    audioFormat:'mp3',
+    filenameStyle:'pretty',
+    downloadMode: audioOnly?'audio':'auto',
+    twitterGif:false,
+    youtubeVideoCodec:'h264'
+  };
+  const res=await fetch(`${API}/`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify(body)
+  });
+  if(!res.ok){
+    const err=await res.json().catch(()=>({error:{code:'unknown'}}));
+    throw new Error(err?.error?.code||`HTTP ${res.status}`);
+  }
+  return await res.json();
+}
+
+function triggerDl(url,name){
+  const a=document.createElement('a');
+  a.href=url;a.download=name||'nexload';a.target='_blank';a.rel='noopener';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+function buildLinks(data,dlLinks,isAudioReq,wantPhoto){
+  const type=data.status;
+  if(type==='redirect'||type==='tunnel'){
+    const a=document.createElement('a');
+    a.className=isAudioReq?'dl-a a':'dl-a v';
+    a.innerHTML=isAudioReq?'♪ Baixar MP3':'▶ Baixar Vídeo';
+    a.href=data.url;a.target='_blank';
+    a.onclick=e=>{e.preventDefault();triggerDl(data.url,isAudioReq?'audio.mp3':'video.mp4');};
+    dlLinks.appendChild(a);
+    return true;
+  }
+  if(type==='picker'){
+    const items=data.picker||[];
+    items.forEach((item,idx)=>{
+      const isPhoto=item.type==='photo'||item.type==='image';
+      const a=document.createElement('a');
+      a.className=isPhoto?'dl-a p':'dl-a v';
+      a.innerHTML=isPhoto?`🖼 Foto ${idx+1}`:`▶ Vídeo ${idx+1}`;
+      a.href=item.url;a.target='_blank';
+      a.onclick=e=>{e.preventDefault();triggerDl(item.url,isPhoto?`foto_${idx+1}.jpg`:`video_${idx+1}.mp4`);};
+      dlLinks.appendChild(a);
+    });
+    if(data.audio){
+      const a=document.createElement('a');
+      a.className='dl-a a';a.innerHTML='♪ Áudio';
+      a.href=data.audio;a.target='_blank';
+      a.onclick=e=>{e.preventDefault();triggerDl(data.audio,'audio.mp3');};
+      dlLinks.appendChild(a);
+    }
+    return items.length>0;
+  }
+  return false;
+}
+
+// ── Main download ────────────────────────────────────────────
+async function startDownload(){
+  const urls=[...document.querySelectorAll('.url-input')].map(i=>i.value.trim()).filter(Boolean);
+  if(!urls.length){toast('⚠ Cole pelo menos um link!',true);return;}
+  if(!document.querySelector('.opt.active')){toast('⚠ Selecione pelo menos um formato!',true);return;}
+
+  const wantVideo=!!document.querySelector('.opt.video.active');
+  const wantAudio=!!document.querySelector('.opt.audio.active');
+  const wantPhoto=!!document.querySelector('.opt.photo.active');
+
+  const btn=document.getElementById('dlBtn');
+  const btnTxt=document.getElementById('btnTxt');
+  const btnArr=document.getElementById('btnArr');
+  btn.classList.add('loading');btnTxt.textContent='PROCESSANDO...';btnArr.style.display='none';btn.disabled=true;
+
+  const qSection=document.getElementById('qSection');
+  const qList=document.getElementById('qList');
+  qSection.classList.add('visible');qList.innerHTML='';
+
+  const items=urls.map((url,i)=>{
+    const plat=platform(url);
+    const div=document.createElement('div');
+    div.className='qi';div.id=`qi-${i}`;
+    div.innerHTML=`
+      <div class="qi-head">
+        <div class="qplat ${plat}">${platLabel(plat)}</div>
+        <div class="q-url" title="${url}">${url}</div>
+        <div class="q-status">
+          <div class="sdot pending" id="sd-${i}"></div>
+          <span id="st-${i}">aguardando</span>
+        </div>
+      </div>
+      <div id="dl-${i}" class="dl-links"></div>
+      <div id="er-${i}"></div>
+    `;
+    qList.appendChild(div);
+    return {url,plat};
+  });
+
+  const progBar=document.getElementById('progBar');
+  let done=0;
+
+  const processItem=async(i)=>{
+    const {url}=items[i];
+    const dot=document.getElementById(`sd-${i}`);
+    const st=document.getElementById(`st-${i}`);
+    const dlLinks=document.getElementById(`dl-${i}`);
+    const erDiv=document.getElementById(`er-${i}`);
+    dot.className='sdot loading';st.textContent='baixando...';st.style.color='var(--yellow)';
+    try{
+      const tasks=[];
+      if(wantVideo||wantPhoto) tasks.push({req:cobaltFetch(url,false),audio:false});
+      if(wantAudio) tasks.push({req:cobaltFetch(url,true),audio:true});
+      const results=await Promise.allSettled(tasks.map(t=>t.req));
+      let anyOk=false;
+      results.forEach((r,ri)=>{
+        const isAudio=tasks[ri].audio;
+        if(r.status==='fulfilled'){
+          if(buildLinks(r.value,dlLinks,isAudio,wantPhoto)) anyOk=true;
+        } else {
+          erDiv.innerHTML+=`<div class="err-msg">✕ ${r.reason?.message||'Erro'}</div>`;
+        }
+      });
+      if(anyOk){
+        dot.className='sdot done';st.textContent='pronto ✓';st.style.color='var(--green)';
+        totalDl++;localStorage.setItem('nxl_tot',totalDl);
+        document.getElementById('sTot').textContent=totalDl;
+      } else {
+        dot.className='sdot error';st.textContent='erro';st.style.color='var(--pink)';
+      }
+    }catch(err){
+      dot.className='sdot error';st.textContent='erro';st.style.color='var(--pink)';
+      erDiv.innerHTML=`<div class="err-msg">✕ ${err.message}</div>`;
+    }
+    done++;
+    progBar.style.width=`${(done/items.length)*100}%`;
+  };
+
+  await Promise.all(items.map((_,i)=>processItem(i)));
+  btn.classList.remove('loading');btnTxt.textContent='BAIXAR TUDO AGORA';btnArr.style.display='';btn.disabled=false;
+  const errs=document.querySelectorAll('.sdot.error').length;
+  const ok=done-errs;
+  if(errs===0) toast(`✓ ${ok} downloads prontos!`,false,true);
+  else toast(`${ok} ok · ${errs} com erro`,errs===done);
+}
+
+// Paste multi-URL
+document.addEventListener('paste',e=>{
+  const active=document.activeElement;
+  if(!active?.classList.contains('url-input'))return;
+  const lines=e.clipboardData.getData('text').split('\n').map(l=>l.trim()).filter(l=>l.startsWith('http'));
+  if(lines.length>1){
+    e.preventDefault();
+    active.value=lines[0];active.dispatchEvent(new Event('input'));
+    lines.slice(1).forEach(l=>addUrl(l));
+    toast(`✓ ${lines.length} links detectados!`,false,true);
+  }
+});
+
+function toast(msg,isErr=false,isOk=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(isErr?' err':isOk?' ok':'');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// Init
+addUrl();addUrl();addUrl();
+</script>
+</body>
+</html>
