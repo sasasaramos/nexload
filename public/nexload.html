@@ -311,27 +311,37 @@
 <script>
 // ── PWA Install ──────────────────────────────────────────────
 let deferredPrompt = null;
+const inIframe = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 
-// Register service worker
-if ('serviceWorker' in navigator) {
+// Register service worker (skip in iframe/preview to avoid stale caching)
+if ('serviceWorker' in navigator && !inIframe) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+
+// Detect platform
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+const installBar = document.getElementById('installBar');
+const btnInstall = document.getElementById('btnInstall');
 
 // Catch install prompt (Android/Desktop Chrome)
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  // Show banner only if not already installed
-  if (!window.matchMedia('(display-mode: standalone)').matches) {
-    document.getElementById('installBar').classList.add('visible');
-  }
+  btnInstall.textContent = '⬇ INSTALAR';
 });
 
-// Detect iOS
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+// Show install bar by default (unless already installed or iOS — iOS uses its own hint)
+if (!isStandalone && !isIOS) {
+  installBar.classList.add('visible');
+  // If running inside the Lovable preview iframe, the install prompt can't fire here.
+  // Adjust the button to open the app in a new top-level tab.
+  if (inIframe) {
+    btnInstall.textContent = '⬇ ABRIR PARA INSTALAR';
+  }
+}
 
 if (isIOS && !isStandalone) {
   document.getElementById('iosHint').classList.add('visible');
@@ -339,30 +349,34 @@ if (isIOS && !isStandalone) {
 
 // Already installed — hide banners
 if (isStandalone) {
-  document.getElementById('installBar').style.display = 'none';
+  installBar.style.display = 'none';
   document.getElementById('iosHint').style.display = 'none';
 }
 
 async function installApp() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  if (outcome === 'accepted') {
-    toast('✓ NEXLOAD instalado!', false, true);
-    document.getElementById('installBar').classList.remove('visible');
+  // Inside iframe → open in a new tab so the browser can show the install prompt
+  if (inIframe) {
+    window.open(location.href, '_blank', 'noopener');
+    return;
   }
-  deferredPrompt = null;
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      toast('✓ NEXLOAD instalado!', false, true);
+      installBar.classList.remove('visible');
+    }
+    deferredPrompt = null;
+    return;
+  }
+  // Fallback: prompt not available yet (browser still evaluating engagement criteria)
+  toast('Abra o menu do navegador (⋮) → "Instalar app" ou "Adicionar à tela inicial"', false, true);
 }
 
 function closeInstallBar() {
-  document.getElementById('installBar').classList.remove('visible');
-  localStorage.setItem('nxl_install_dismissed', '1');
+  installBar.classList.remove('visible');
 }
 
-// Don't show again if dismissed
-if (localStorage.getItem('nxl_install_dismissed')) {
-  document.getElementById('installBar').style.display = 'none';
-}
 
 // ── App state ────────────────────────────────────────────────
 const API = 'https://api.cobalt.liubquanti.click';
