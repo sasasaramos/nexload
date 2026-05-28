@@ -464,16 +464,31 @@ async function cobaltFetch(url, audioOnly){
     twitterGif:false,
     youtubeVideoCodec:'h264'
   };
-  const res=await fetch(`${API}/`,{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify(body)
-  });
-  if(!res.ok){
-    const err=await res.json().catch(()=>({error:{code:'unknown'}}));
-    throw new Error(err?.error?.code||`HTTP ${res.status}`);
+  let lastErr;
+  for(const base of [API, ...API_LIST.filter(a=>a!==API)]){
+    try{
+      const res=await fetch(`${base}/`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(body)
+      });
+      if(!res.ok){
+        const err=await res.json().catch(()=>({error:{code:'http_'+res.status}}));
+        lastErr=new Error(err?.error?.code||`HTTP ${res.status}`);
+        // 4xx (exceto 429) é problema do link/conteúdo, não troca de servidor
+        if(res.status>=400 && res.status<500 && res.status!==429) throw lastErr;
+        continue;
+      }
+      const json=await res.json();
+      if(json?.status==='error'){
+        lastErr=new Error(json?.error?.code||'api_error');
+        continue;
+      }
+      API=base; localStorage.setItem('nxl_api',base);
+      return json;
+    }catch(e){ lastErr=e; }
   }
-  return await res.json();
+  throw lastErr||new Error('todos os servidores offline');
 }
 
 function triggerDl(url,name){
