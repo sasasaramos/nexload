@@ -379,7 +379,13 @@ function closeInstallBar() {
 
 
 // ── App state ────────────────────────────────────────────────
-const API = 'https://api.cobalt.liubquanti.click';
+const API_LIST = [
+  'https://dl01.yt-dl.click',
+  'https://cobalt-backend.canine.tools',
+  'https://co.eepy.today',
+  'https://api.cobalt.liubquanti.click'
+];
+let API = localStorage.getItem('nxl_api') || API_LIST[0];
 let urlCount = 0;
 let totalDl = parseInt(localStorage.getItem('nxl_tot') || '0');
 document.getElementById('sTot').textContent = totalDl;
@@ -458,16 +464,31 @@ async function cobaltFetch(url, audioOnly){
     twitterGif:false,
     youtubeVideoCodec:'h264'
   };
-  const res=await fetch(`${API}/`,{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify(body)
-  });
-  if(!res.ok){
-    const err=await res.json().catch(()=>({error:{code:'unknown'}}));
-    throw new Error(err?.error?.code||`HTTP ${res.status}`);
+  let lastErr;
+  for(const base of [API, ...API_LIST.filter(a=>a!==API)]){
+    try{
+      const res=await fetch(`${base}/`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(body)
+      });
+      if(!res.ok){
+        const err=await res.json().catch(()=>({error:{code:'http_'+res.status}}));
+        lastErr=new Error(err?.error?.code||`HTTP ${res.status}`);
+        // 4xx (exceto 429) é problema do link/conteúdo, não troca de servidor
+        if(res.status>=400 && res.status<500 && res.status!==429) throw lastErr;
+        continue;
+      }
+      const json=await res.json();
+      if(json?.status==='error'){
+        lastErr=new Error(json?.error?.code||'api_error');
+        continue;
+      }
+      API=base; localStorage.setItem('nxl_api',base);
+      return json;
+    }catch(e){ lastErr=e; }
   }
-  return await res.json();
+  throw lastErr||new Error('todos os servidores offline');
 }
 
 function triggerDl(url,name){
