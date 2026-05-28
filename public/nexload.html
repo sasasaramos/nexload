@@ -457,7 +457,7 @@ async function cobaltFetch(url, audioOnly){
   const quality=document.getElementById('qualitySelect').value;
   const body={
     url,
-    videoQuality: quality==='max'?'9999':quality,
+    videoQuality: quality==='max'?'max':quality,
     audioFormat:'mp3',
     filenameStyle:'pretty',
     downloadMode: audioOnly?'audio':'auto',
