@@ -379,7 +379,13 @@ function closeInstallBar() {
 
 
 // ── App state ────────────────────────────────────────────────
-const API = 'https://api.cobalt.liubquanti.click';
+const API_LIST = [
+  'https://dl01.yt-dl.click',
+  'https://cobalt-backend.canine.tools',
+  'https://co.eepy.today',
+  'https://api.cobalt.liubquanti.click'
+];
+let API = localStorage.getItem('nxl_api') || API_LIST[0];
 let urlCount = 0;
 let totalDl = parseInt(localStorage.getItem('nxl_tot') || '0');
 document.getElementById('sTot').textContent = totalDl;
